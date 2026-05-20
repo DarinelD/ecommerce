@@ -1,0 +1,51 @@
+<div class="product-detail">
+  <a href="/products" class="btn btn-secondary">← Volver</a>
+
+  {{#with product}}
+  <div class="detail-card">
+    {{#if thumbnails.length}}
+      <img src="{{thumbnails.[0]}}" alt="{{title}}" class="detail-img" onerror="this.src='https://placehold.co/500x300?text=Sin+imagen'" />
+    {{else}}
+      <div class="detail-img-placeholder">📷 Sin imagen</div>
+    {{/if}}
+    <div class="detail-info">
+      <span class="product-category">{{category}}</span>
+      <h1>{{title}}</h1>
+      <p class="description">{{description}}</p>
+      <p class="product-price large">${{price}}</p>
+      <p>Código: <strong>{{code}}</strong></p>
+      <p>Stock disponible: <strong>{{stock}}</strong></p>
+      <p>Estado: <strong>{{#if status}}Disponible ✅{{else}}No disponible ❌{{/if}}</strong></p>
+
+      <div class="add-to-cart">
+        <input type="text" id="cartId" placeholder="ID del carrito" class="cart-input" />
+        <button onclick="addToCart('{{_id}}')" class="btn btn-success">🛒 Agregar al carrito</button>
+      </div>
+      <p id="cart-msg" class="cart-msg"></p>
+    </div>
+  </div>
+  {{/with}}
+</div>
+
+<script>
+async function addToCart(productId) {
+  const cartId = document.getElementById('cartId').value.trim();
+  if (!cartId) {
+    document.getElementById('cart-msg').textContent = '⚠️ Ingresá el ID del carrito';
+    return;
+  }
+  try {
+    const res = await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'success') {
+      document.getElementById('cart-msg').textContent = '✅ Producto agregado al carrito!';
+      document.getElementById('cart-msg').style.color = 'green';
+    } else {
+      document.getElementById('cart-msg').textContent = '❌ ' + data.message;
+      document.getElementById('cart-msg').style.color = 'red';
+    }
+  } catch (err) {
+    document.getElementById('cart-msg').textContent = '❌ Error al agregar';
+  }
+}
+</script>

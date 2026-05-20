@@ -1,0 +1,63 @@
+<div class="cart-page">
+  <a href="/products" class="btn btn-secondary">← Seguir comprando</a>
+  <h1>🛒 Carrito #{{cartId}}</h1>
+
+  {{#if products.length}}
+  <table class="cart-table">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Subtotal</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each products}}
+      <tr>
+        <td>
+          {{#if product}}
+            <strong>{{product.title}}</strong><br/>
+            <small>{{product.category}}</small>
+          {{else}}
+            <em>Producto eliminado</em>
+          {{/if}}
+        </td>
+        <td>${{product.price}}</td>
+        <td>{{quantity}}</td>
+        <td>${{subtotal}}</td>
+        <td>
+          <button onclick="removeProduct('{{../cartId}}', '{{product._id}}')" class="btn btn-danger btn-sm">🗑</button>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <div class="cart-footer">
+    <p class="total">Total: <strong>${{total}}</strong></p>
+    <button onclick="clearCart('{{cartId}}')" class="btn btn-danger">🗑 Vaciar carrito</button>
+  </div>
+
+  {{else}}
+  <div class="empty-cart">
+    <p>🛒 El carrito está vacío</p>
+    <a href="/products" class="btn btn-primary">Ver productos</a>
+  </div>
+  {{/if}}
+</div>
+
+<script>
+async function removeProduct(cartId, productId) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'DELETE' });
+  location.reload();
+}
+
+async function clearCart(cartId) {
+  if (!confirm('¿Vaciar todo el carrito?')) return;
+  await fetch(`/api/carts/${cartId}`, { method: 'DELETE' });
+  location.reload();
+}
+</script>

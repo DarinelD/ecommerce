@@ -1,0 +1,43 @@
+<div class="page-header">
+  <h1>📦 Productos</h1>
+  <form class="filters" action="/products" method="GET">
+    <input type="text" name="query" placeholder="Buscar por categoría..." value="{{query}}" />
+    <select name="sort">
+      <option value="">Sin orden</option>
+      <option value="asc" {{#if (eq sort 'asc')}}selected{{/if}}>Precio ↑</option>
+      <option value="desc" {{#if (eq sort 'desc')}}selected{{/if}}>Precio ↓</option>
+    </select>
+    <button type="submit">Filtrar</button>
+  </form>
+</div>
+
+<div class="products-grid">
+  {{#each products}}
+  <div class="product-card">
+    {{#if thumbnails.length}}
+      <img src="{{thumbnails.[0]}}" alt="{{title}}" class="product-img" onerror="this.src='https://placehold.co/300x200?text=Sin+imagen'" />
+    {{else}}
+      <div class="product-img-placeholder">📷</div>
+    {{/if}}
+    <div class="product-info">
+      <span class="product-category">{{category}}</span>
+      <h3>{{title}}</h3>
+      <p class="product-price">${{price}}</p>
+      <p class="product-stock">Stock: {{stock}}</p>
+      <a href="/products/{{_id}}" class="btn btn-primary">Ver detalle</a>
+    </div>
+  </div>
+  {{else}}
+  <p class="empty">No se encontraron productos.</p>
+  {{/each}}
+</div>
+
+<div class="pagination">
+  <span>Página {{page}} de {{totalPages}}</span>
+  {{#if hasPrevPage}}
+    <a href="{{prevLink}}" class="btn btn-secondary">← Anterior</a>
+  {{/if}}
+  {{#if hasNextPage}}
+    <a href="{{nextLink}}" class="btn btn-secondary">Siguiente →</a>
+  {{/if}}
+</div>
